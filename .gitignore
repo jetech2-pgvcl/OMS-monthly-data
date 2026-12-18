@@ -1,0 +1,5 @@
+# raw OMS exports and the feeder master are not committed
+*.xlsx
+*.xls
+*.csv
+*.pkl
