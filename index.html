@@ -10,7 +10,7 @@ header,main{max-width:1350px;margin:auto;padding:0 20px}header{padding-top:18px}
 .filters,.card,.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px}
 .filters{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px;margin-bottom:14px;align-items:end}
 .filters label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:3px;text-transform:uppercase;letter-spacing:.04em}
-select,input[type=text],input[type=number]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;font:inherit;min-width:120px}input[type=number]{min-width:70px;width:80px}
+select,input[type=text],input[type=number],input[type=date]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;font:inherit;min-width:120px}input[type=number]{min-width:70px;width:80px}
 button{background:var(--a);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button:disabled{opacity:.4}
 .def{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px dashed var(--bd);border-radius:8px}.def>span{width:100%;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .def label{flex-direction:row;align-items:center;gap:5px;text-transform:none;font-size:13px;color:var(--tx);letter-spacing:0}
@@ -46,7 +46,7 @@ tbody tr:where(:nth-child(even)) td{background:rgba(208,16,104,.04)}
 <div class="kpis" id="kpis"></div>
 <div class="filters">
 <label>Circle<select id="fc"></select></label><label>Division<select id="fd"></select></label><label>Subdivision<select id="fsd"></select></label><label>Category<select id="fk"></select></label>
-<label>From date<select id="fa"></select></label><label>To date<select id="fb"></select></label><label>Quick range<select id="fq"><option value="">Custom</option><option value="all">Whole month</option><option value="1-10">Days 1–10</option><option value="11-20">Days 11–20</option><option value="21-end">Day 21 to end</option><option value="l7">Last 7 days</option></select></label>
+<label>From date<input type="date" id="fa"></label><label>To date<input type="date" id="fb"></label>
 <label>Min events / feeder<input id="mn" type="number" min="1" value="1"></label>
 <label>Search<input id="fs" type="text" placeholder="name / code / substation"></label><button id="rs">Reset</button>
 <div class="def"><span>What counts as an outage</span><div id="dfn" style="display:contents"></div></div></div>
@@ -132,7 +132,7 @@ if(f)for(let i=0;i<f.length;i+=4){const dy=f[i];if(dy<F.a||dy>F.b||!def.has(f[i+
 out.push({r,e,mm,tot,tm,days:e.filter(x=>x>0).length,max:Math.max(...e)})}
 return out}
 let ALL=[];
-function syncDates(){const fa=$('fa'),fb=$('fb'),k=D+'|'+MON+'|'+YR;if(fa.dataset.k!==k){const o=[...Array(D)].map((_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' '+MON+' '+YR+'</option>').join('');fa.innerHTML=o;fb.innerHTML=o;fa.dataset.k=k}fa.value=F.a;fb.value=F.b;const q=$('fq');if(!q.dataset.keep)q.value=''}
+function syncDates(){const fa=$('fa'),fb=$('fb'),p=n=>YR+'-'+MN+'-'+String(n).padStart(2,'0');fa.min=fb.min=p(1);fa.max=fb.max=p(D);fa.value=p(F.a);fb.value=p(F.b)}
 function render(){F.a=Math.min(Math.max(1,F.a),D);F.b=Math.min(Math.max(F.a,F.b),D);syncDates();ALL=calc();const B=ALL,aff=B.filter(x=>x.tot>=F.mn);const nd=F.b-F.a+1,N=B.length;
 const ev=aff.reduce((a,x)=>a+x.tot,0),tm=aff.reduce((a,x)=>a+x.tm,0),chronic=aff.filter(x=>x.days>=5).length;
 const top=[...aff].sort((a,b)=>b.tot-a.tot)[0];
@@ -307,8 +307,7 @@ function lgdOpts(){const s=new Set(),cv=$('lgcir').value;R.forEach(r=>{if(cv==='
 $('lgcir').onchange=()=>{lgdOpts();render()};$('lgdiv').onchange=render;
 $('lgn').oninput=render;$('lga').oninput=render;$('lgag').onchange=e=>{const el=e.target,cs=[...document.querySelectorAll('.lgc')];if(el.id==='lgall')cs.forEach(c=>c.checked=el.checked);else $('lgall').checked=cs.every(c=>c.checked);render()};$('lgk').onchange=render;$('lgs').onchange=render;$('lgt').onchange=render;$('lgm').onchange=render;$('t15b').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr)showOut(T15[+tr.dataset.i])};$('hmm').onchange=render;
 $('mn').oninput=e=>{F.mn=Math.max(1,+e.target.value||1);page=0;render()};$('fs').oninput=e=>{F.s=e.target.value;page=0;render()};
-$('fa').onchange=e=>{F.a=+e.target.value;if(F.b<F.a)F.b=F.a;page=0;render()};$('fb').onchange=e=>{F.b=+e.target.value;if(F.a>F.b)F.a=F.b;page=0;render()};
-$('fq').onchange=e=>{const v=e.target.value;if(!v)return;const q=e.target;if(v==='all'){F.a=1;F.b=D}else if(v==='l7'){F.a=Math.max(1,D-6);F.b=D}else if(v==='21-end'){F.a=Math.min(21,D);F.b=D}else{const p=v.split('-');F.a=Math.min(+p[0],D);F.b=Math.min(+p[1],D)}page=0;q.dataset.keep='1';render();delete q.dataset.keep;q.value=v};
+const pd=v=>{const d=+String(v).slice(8,10);return d>=1&&d<=D?d:0};$('fa').onchange=e=>{const d=pd(e.target.value);if(!d){syncDates();return}F.a=d;if(F.b<F.a)F.b=F.a;page=0;render()};$('fb').onchange=e=>{const d=pd(e.target.value);if(!d){syncDates();return}F.b=d;if(F.a>F.b)F.a=F.b;page=0;render()};
 $('rs').onclick=()=>{Object.assign(F,{c:'',d:'',sd:'',k:'',s:'',mn:1,a:1,b:D,dy:0});['fc','fk','fs'].forEach(i=>$(i).value='');$('mn').value=1;divOpts();def.clear();def.add(0);document.querySelectorAll('#dfn input').forEach(c=>c.checked=+c.dataset.i===0);page=0;render()};
 $('uc').textContent='(top 40 of '+UNN+')';$('rc').textContent=`OMS holds ${M.omsEvents.toLocaleString()} events on ${M.omsFeeders.toLocaleString()} feeders; ${M.matched.toLocaleString()} events match the master. The rest are on ${UNN} feeders not found in the master and are excluded above.`;
 $('ub').innerHTML=[...UN].sort((a,b)=>{const m=$('uns').value;return m==='c'?a[0]-b[0]:m==='f'?String(a[1]).localeCompare(String(b[1])):m==='r'?String(a[2]).localeCompare(String(b[2]))||b[4]-a[4]:b[4]-a[4]||a[0]-b[0]}).map(u=>`<tr><td>${u[0]}</td><td>${u[1]}</td><td>${u[2]}</td><td>${u[3]}</td><td class="n">${u[4]}</td><td class="n">${u[5]}</td></tr>`).join('');
