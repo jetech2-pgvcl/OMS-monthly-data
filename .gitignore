@@ -1,5 +1,7 @@
-# raw OMS exports and the feeder master are not committed
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
 *.xlsx
 *.xls
 *.csv
-*.pkl
