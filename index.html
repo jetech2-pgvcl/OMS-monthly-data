@@ -446,7 +446,7 @@ if(typeof loadFile==='function'){const o=loadFile;window.loadFile=async function
 </script>
 <script>
 (function(){
-const MASTER=['data/feeder_master.csv','data/feeder_master.xlsx'],OUT=['data/oms_outages.xlsx','data/oms_outages.csv','data/oms_outages.xls'];
+const MASTER=['feeder_master.csv','feeder_master.xlsx'],OUT=['oms_outages.xlsx','oms_outages.csv','oms_outages.xls'];
 const TYPES=["Sustain Fault \u226530 min", "Transient Trappings (TT)", "Trial TT", "Unclassified", "AG Phase Changeover", "Stand By", "Emergency Shutdown (ESD) incl. Unclassified", "Planned Shutdown", "Breaker Testing", "No LSTC", "SS Outage", "Load Shading", "Sustain Fault <30 min"];
 const $b=i=>document.getElementById(i),st=(t,e)=>{const d=$b('dstat');if(d){d.textContent=t;d.style.color=e?'#c0392b':''}};
 window.addEventListener('error',e=>st('Script error: '+e.message,true));
@@ -462,7 +462,7 @@ function buildMaster(rows){
  if(!R.length)throw new Error('The feeder master has no rows.');
  return{R,UN:[],M:{types:TYPES,circles:ci.a,cname:Object.fromEntries(ci.a.map(c=>[c,c])),divs:di.a,subs:ss.a,cats:ka.a,subdivs:sd.a,days:30,omsEvents:0,matched:0,omsFeeders:0}}}
 function startApps(D){window.__D=D;document.querySelectorAll('script[type="text/plain"][data-app]').forEach(el=>{const s=document.createElement('script');s.text=el.textContent;document.body.appendChild(s)})}
-async function loadOutages(){const o=await getFirst(OUT);if(!o){st('No file found in the data folder (oms_outages.xlsx or oms_outages.csv). Showing the built-in data.');return}st('Reading '+o.name+' ...');await window.loadFile(new File([o.blob],o.name,{lastModified:o.lm}))}
+async function loadOutages(){const o=await getFirst(OUT);if(!o){st('No outage file found next to this page (oms_outages.xlsx or oms_outages.csv). Showing the built-in data.');return}st('Reading '+o.name+' ...');await window.loadFile(new File([o.blob],o.name,{lastModified:o.lm}))}
 window.__reloadData=loadOutages;
 (async function init(){
  st('Loading data ...');
