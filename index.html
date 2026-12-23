@@ -456,7 +456,7 @@ if(typeof loadFile==='function'){const o=loadFile;window.loadFile=async function
 <script type="text/plain" data-app>
 (function(){
 const up=$('upst'),ds=$('dstat');
-new MutationObserver(()=>{ds.textContent=up.textContent;ds.style.color=up.style.color}).observe(up,{childList:true,characterData:true,subtree:true,attributes:true});
+new MutationObserver(()=>{ds.textContent=up.textContent.startsWith('Loaded ')?'':up.textContent;ds.style.color=up.style.color}).observe(up,{childList:true,characterData:true,subtree:true,attributes:true});
 function setHeadings(f){if(up.style.color||!M.omsEvents)return;const files=[].concat(f||[]);
   $('mfull').textContent=M.label;document.title='OMS compression ('+M.label+')';$('d2').textContent=D;
   $('dsubt').textContent=DY(1)+' to '+DY(D);$('dsub').style.display=''}
