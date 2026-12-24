@@ -57,6 +57,8 @@ table.ftb tfoot{position:static}table.ftb thead th[colspan]{text-align:center!im
 #busy{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#a30d52;color:#fff;font:700 24px/1.4 system-ui,sans-serif;text-align:center;padding:24px}#busy[hidden]{display:none}#busy i{width:56px;height:56px;border-radius:50%;border:6px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 table th,table td,table th:first-child,table td:first-child,table.ftb th,table.ftb td,table.ftb th:first-child,table.ftb td:first-child,.allt th.n,.allt td.n{text-align:center!important;vertical-align:middle}
 #allt thead tr:first-child th:nth-child(3),#allt tbody td:nth-child(3){text-align:left!important}
+#dreload,#rlay{display:none!important}
+#dreload,#rlay{display:none!important}
 </style></head><body>
 <div id="busy" role="alert"><i></i><div>New data is loading, please wait…</div></div>
 <script>window.__busy=on=>{document.getElementById('busy').hidden=!on}</script>
@@ -431,7 +433,7 @@ function build(){const q=AF.s.trim().toLowerCase(),rs=[];
  rs.sort(AF.sort==='e'?(a,b)=>b.te-a.te||b.tm-a.tm:(a,b)=>b.tm-a.tm||b.te-a.te);return rs}
 function optsDiv(){const set=new Set();for(const r of R){if(AF.c!==''&&AF.c!=='nm'&&r[2]!=AF.c)continue;set.add(r[3])}$('alld').innerHTML='<option value="">All divisions</option>'+[...set].sort((a,b)=>String(M.divs[a]).localeCompare(String(M.divs[b]))).map(i=>'<option value="'+i+'">'+esc(M.divs[i])+'</option>').join('');$('alld').value=AF.d;$('alld').disabled=AF.c==='nm'}
 function optsSub(){const set=new Set();for(const r of R){if(AF.c!==''&&AF.c!=='nm'&&r[2]!=AF.c)continue;if(AF.d!==''&&r[3]!=AF.d)continue;set.add(r[7])}$('allsd').innerHTML='<option value="">All subdivisions</option>'+[...set].sort((a,b)=>String(M.subdivs[a]).localeCompare(String(M.subdivs[b]))).map(i=>'<option value="'+i+'">'+esc(M.subdivs[i])+'</option>').join('');$('allsd').value=AF.sd;$('allsd').disabled=AF.c==='nm'}
-function syncCtl(){const k=D+'|'+MON+'|'+YR,a=$('alla'),b=$('allb'),p=ISO;
+function syncCtl(){const k=D+'|'+MON+'|'+YR+'|'+S,a=$('alla'),b=$('allb'),p=ISO;
  if(AF.k!==k){AF.k=k;AF.a=1;AF.b=D;AF.page=0;a.min=b.min=p(1);a.max=b.max=p(D);a.value=p(1);b.value=p(D);
   const o='<option value="">All circles</option>'+M.circles.map((_,i)=>i).sort((x,y)=>CN(M.circles[x]).localeCompare(CN(M.circles[y]))).map(i=>'<option value="'+i+'">'+esc(CN(M.circles[i]))+'</option>').join('')+'<option value="nm">Not in master</option>';$('allc').innerHTML=o;AF.c='';AF.d='';AF.sd='';optsDiv();optsSub()}}
 // events behind a feeder row
@@ -461,6 +463,7 @@ function draw(){syncCtl();const rs=build(),ps=+$('allps').value,pages=Math.max(1
  const h=NM.map(n=>'<th class="n">'+n+'</th>').join(''),cells=(e,m,te,tm)=>e.map(v=>'<td class="n">'+(v?v.toLocaleString():'–')+'</td>').join('')+'<td class="n"><b>'+te.toLocaleString()+'</b></td>'+m.map(v=>'<td class="n">'+(v?fh(v):'–')+'</td>').join('')+'<td class="n"><b>'+fh(tm)+'</b></td>';
  const pg=rs.slice(AF.page*ps,AF.page*ps+ps);
  $('allt').innerHTML='<thead><tr><th rowspan="2">#</th><th rowspan="2">Feeder code</th><th rowspan="2">Feeder name (Circle-Division-Subdivision)</th><th class="n" colspan="5" style="text-align:center">Events</th><th class="n" colspan="6" style="text-align:center">Outage hours (hh:mm:ss)</th></tr><tr>'+h+'<th class="n">Total</th>'+h+'<th class="n">Total duration</th><th class="n">Outage days</th></tr></thead><tbody>'+pg.map((r,i)=>'<tr><td>'+(AF.page*ps+i+1)+'</td><td>'+r.code+'</td><td>'+esc(r.name)+'</td>'+cells(r.e,r.m,r.te,r.tm)+'<td class="n">'+Math.round(r.tm/1440).toLocaleString()+'</td></tr>').join('')+'<tr style="font-weight:600"><td></td><td></td><td>All feeders shown ('+rs.length.toLocaleString()+')</td>'+cells(tot.e,tot.m,tot.te,tot.tm)+'<td class="n"><b>'+Math.round(tot.tm/1440).toLocaleString()+'</b></td></tr>'+'</tbody>';
+ $('dsubt').textContent=DY(AF.a)+' to '+DY(AF.b);
  $('alln').textContent='('+RNG(AF.a,AF.b)+' · '+rs.length.toLocaleString()+' feeders with at least one TT, SF, ESD or PSD event)';
  $('allpi').textContent='Page '+(AF.page+1)+' / '+pages;$('allpv').disabled=AF.page===0;$('allnx').disabled=AF.page>=pages-1;
  $('allse').classList.toggle('on',AF.sort==='e');$('allsh').classList.toggle('on',AF.sort==='h');
@@ -491,7 +494,7 @@ if(typeof loadFile==='function'){const o=loadFile;window.loadFile=async function
 const up=$('upst'),ds=$('dstat');
 new MutationObserver(()=>{ds.textContent=up.textContent.startsWith('Loaded ')?'':up.textContent;ds.style.color=up.style.color}).observe(up,{childList:true,characterData:true,subtree:true,attributes:true});
 function setHeadings(f){if(up.style.color||!M.omsEvents)return;const files=[].concat(f||[]);
-  $('mfull').textContent=M.label;document.title='OMS compression ('+M.label+')';$('d2').textContent=D;
+  $('mfull').textContent=M.label;setTimeout(()=>{const x=IDX($('alla').value),y=IDX($('allb').value);if(x&&y)$('dsubt').textContent=DY(x)+' to '+DY(y)});document.title='OMS compression ('+M.label+')';$('d2').textContent=D;
   $('dsubt').textContent=DY(1)+' to '+DY(D);$('dsub').style.display=''}
 $('dreload').onclick=()=>{if(window.__reloadData)window.__reloadData()};
 if(typeof loadFile==='function'){const o=loadFile;window.loadFile=async function(f){await o(f);setHeadings(f)}}
