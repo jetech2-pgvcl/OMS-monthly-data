@@ -55,6 +55,7 @@ table.ftb{width:100%;border-collapse:collapse}.ftb th,.ftb td{padding:6px 8px;te
 table.ftb th,table.ftb td{width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important}table.ftb th:not(:first-child){padding-left:8px;padding-right:8px}.wrap:has(>.ftb){padding:0!important}table.ftb tfoot{position:sticky;bottom:0;z-index:2}table.ftb tfoot td{position:static;background:var(--card)!important}
 table.ftb tfoot{position:static}table.ftb thead th[colspan]{text-align:center!important}
 #busy{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#a30d52;color:#fff;font:700 24px/1.4 system-ui,sans-serif;text-align:center;padding:24px}#busy[hidden]{display:none}#busy i{width:56px;height:56px;border-radius:50%;border:6px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+table th,table td,table th:first-child,table td:first-child,table.ftb th,table.ftb td,table.ftb th:first-child,table.ftb td:first-child,.allt th.n,.allt td.n{text-align:center!important;vertical-align:middle}
 </style></head><body>
 <div id="busy" role="alert"><i></i><div>New data is loading, please wait…</div></div>
 <script>window.__busy=on=>{document.getElementById('busy').hidden=!on}</script>
